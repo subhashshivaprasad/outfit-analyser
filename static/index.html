@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outfit Match Analyser — AI Fashion Intelligence</title>
+  <meta name="description" content="Upload your outfit photo and get instant AI analysis. Discover if your outfit matches, receive style suggestions, and see how an improved look would appear." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👗</text></svg>" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+
+<!-- Background decorations -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="main-wrapper">
+
+  <!-- ── Navbar ─────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <span class="logo-icon">👗</span>
+      OutfitAI
+    </div>
+    <span class="nav-badge">Beta</span>
+  </nav>
+
+  <!-- ── Hero ──────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-eyebrow">✦ Powered by Gemini Vision &amp; Nano Banana AI</div>
+    <h1>
+      Is Your Outfit a
+      <span class="gradient-text"><br />Perfect Match?</span>
+    </h1>
+    <p class="hero-sub">
+      Upload any outfit photo — our AI analyses colour theory, style harmony,
+      and fashion rules, then shows you exactly how an improved look would appear.
+    </p>
+    <div class="hero-features">
+      <span class="feature-chip"><span class="dot"></span> Instant Analysis</span>
+      <span class="feature-chip"><span class="dot"></span> Style Suggestions</span>
+      <span class="feature-chip"><span class="dot"></span> AI Image Generation</span>
+      <span class="feature-chip"><span class="dot"></span> Colour Theory</span>
+    </div>
+  </section>
+
+  <!-- ── Upload ─────────────────────────────────────────────── -->
+  <section class="upload-section">
+    <div class="upload-zone" id="upload-zone" role="button" tabindex="0"
+         aria-label="Upload outfit image">
+
+      <!-- Upload prompt (shown before image selected) -->
+      <div id="upload-content">
+        <div class="upload-icon-wrap">👗</div>
+        <p class="upload-title">Drop your outfit photo here</p>
+        <p class="upload-sub">JPEG, PNG or WebP · Max 10 MB</p>
+        <button class="upload-btn" type="button" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+          📂 &nbsp;Browse Files
+        </button>
+      </div>
+
+      <!-- Image preview (shown after image selected) -->
+      <div class="image-preview-container" id="preview-container">
+        <img class="preview-img" id="preview-img" alt="Your outfit" />
+        <div class="preview-overlay">
+          <button class="change-btn" type="button">Change Photo</button>
+        </div>
+      </div>
+
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/jpg" />
+    </div>
+
+    <!-- Loading state -->
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner-ring"></div>
+      <div class="loading-steps">
+        <div class="loading-step" data-step="0">
+          <span class="step-icon">🔍</span> Scanning outfit details…
+        </div>
+        <div class="loading-step" data-step="1">
+          <span class="step-icon">🧠</span> Analysing style compatibility…
+        </div>
+        <div class="loading-step" data-step="2">
+          <span class="step-icon">🎨</span> Generating improved outfit…
+        </div>
+        <div class="loading-step" data-step="3">
+          <span class="step-icon">✨</span> Preparing your results…
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyse button -->
+    <button class="analyse-btn" id="analyse-btn" type="button">
+      ✨ Analyse My Outfit
+    </button>
+  </section>
+
+  <!-- ── Demo Mode Banner ───────────────────────────────────── -->
+  <div class="demo-banner" id="demo-banner" role="alert">
+    <span>⚠️</span>
+    <div>
+      <strong>Demo Mode</strong> — Add your <code>GEMINI_API_KEY</code> and
+      <code>NANO_BANANA_API_KEY</code> to <code>.env</code> for real AI analysis.
+      Get keys at
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>
+      &amp;
+      <a href="https://nanobananaapi.ai" target="_blank" rel="noopener">Nano Banana</a>.
+    </div>
+  </div>
+
+  <!-- ── Results ────────────────────────────────────────────── -->
+  <section class="results-section" id="results-section" aria-live="polite">
+
+    <div class="results-header">
+      <div id="match-badge" class="match-badge"></div>
+      <br />
+      <span id="style-category" style="font-size:.85rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.08em; font-weight:600"></span>
+
+      <!-- Score Ring -->
+      <div class="score-ring-wrap" style="margin-top:1.25rem">
+        <svg class="score-ring-svg" width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="scoreGradHigh" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="scoreGradMedium" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f5c842"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+            <linearGradient id="scoreGradLow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f87171"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+          <circle class="score-ring-track" cx="60" cy="60" r="50"/>
+          <circle class="score-ring-fill" id="score-fill" cx="60" cy="60" r="50"/>
+        </svg>
+        <div class="score-ring-text">
+          <span id="score-value">0</span>
+          <span class="score-ring-label">Match Score</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analysis Cards Grid -->
+    <div class="results-grid">
+
+      <!-- Detected Items -->
+      <div class="glass-card">
+        <div class="card-title">👕 &nbsp;Detected Items</div>
+        <div class="item-tags" id="item-tags"></div>
+      </div>
+
+      <!-- Colour Palette -->
+      <div class="glass-card">
+        <div class="card-title">🎨 &nbsp;Colour Palette</div>
+        <div class="color-swatches" id="color-swatches"></div>
+      </div>
+
+      <!-- Style Analysis (spans full width) -->
+      <div class="glass-card" style="grid-column:1/-1">
+        <div class="card-title">🧠 &nbsp;Style Analysis</div>
+        <p class="style-text" id="style-analysis"></p>
+      </div>
+
+      <!-- Issues (hidden when match) -->
+      <div class="glass-card" id="issues-card">
+        <div class="card-title" style="color:var(--red)">⚠️ &nbsp;Issues Found</div>
+        <ul class="issues-list" id="issues-list"></ul>
+      </div>
+
+      <!-- Suggestions (hidden when match) -->
+      <div class="glass-card" id="suggestions-card">
+        <div class="card-title" style="color:var(--green)">💡 &nbsp;Style Suggestions</div>
+        <div class="suggestion-box">
+          <p class="suggestion-text" id="suggestion-text"></p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Generated Outfit Comparison -->
+    <div class="generated-section" id="generated-section">
+      <div class="generated-header">
+        <h3>👗 Suggested Outfit Visualisation</h3>
+        <span class="gen-badge" id="gen-source">AI Generated</span>
+      </div>
+
+      <div class="generated-grid">
+        <!-- Original -->
+        <div class="gen-img-card">
+          <div class="gen-img-label">📸 Your Current Outfit</div>
+          <img class="comparison-img" id="original-img" alt="Your outfit" />
+        </div>
+
+        <!-- Generated -->
+        <div class="gen-img-card">
+          <div class="gen-img-label">✨ AI Suggested Outfit</div>
+          <div class="gen-loading" id="gen-loading">
+            <div class="spinner-ring" style="width:36px;height:36px;border-width:2px"></div>
+            <span>Generating outfit preview…</span>
+          </div>
+          <img class="comparison-img" id="generated-img" alt="Suggested outfit" style="display:none" />
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    Built with
+    <a href="https://fastapi.tiangolo.com" target="_blank" rel="noopener">FastAPI</a>
+    ·
+    <a href="https://aistudio.google.com" target="_blank" rel="noopener">Gemini Vision</a>
+    ·
+    <a href="https://nanobananaapi.ai" target="_blank" rel="noopener">Nano Banana API</a>
+    <br />
+    © 2026 OutfitAI — Powered by AI fashion intelligence
+  </footer>
+
+</div><!-- end .main-wrapper -->
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
